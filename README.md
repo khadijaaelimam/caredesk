@@ -11,3 +11,6 @@ Mini patient management application — learning project.
 
 ## Architecture
 Modular Monolith (modules: Patient, Shared).
+(ajout de rdv apres)
+## Features
+- ...
