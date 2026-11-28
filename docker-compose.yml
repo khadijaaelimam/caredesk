@@ -15,5 +15,15 @@ services:
       timeout: 5s
       retries: 10
 
+  api:
+    build: ./docker/php
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   db_data:
