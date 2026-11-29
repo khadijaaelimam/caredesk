@@ -10,6 +10,8 @@ use App\Module\Patient\Entity\Patient;
 use App\Module\Patient\Repository\PatientRepository;
 use App\Shared\Exception\NotFoundException;
 use Doctrine\ORM\EntityManagerInterface;
+use App\Shared\Exception\ConflictException;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 
 final class PatientService
 {
@@ -46,7 +48,7 @@ final class PatientService
         );
 
         $this->entityManager->persist($patient); // new object: Doctrine must start tracking it
-        $this->entityManager->flush();           // executes the INSERT
+        $this->flushOrConflict();
 
         return PatientResponse::fromEntity($patient);
     }
@@ -63,8 +65,7 @@ final class PatientService
             phone: self::nullIfEmpty($input->phone),
         );
 
-        $this->entityManager->flush(); // already tracked: no persist() needed, executes the UPDATE
-
+        $this->flushOrConflict();
         return PatientResponse::fromEntity($patient);
     }
 
@@ -86,7 +87,14 @@ final class PatientService
 
         return $patient;
     }
-
+    private function flushOrConflict(): void
+    {
+        try {
+            $this->entityManager->flush();
+        } catch (UniqueConstraintViolationException) {
+            throw new ConflictException('A patient with this email already exists.');
+        }
+    }
     /**
      * HTML forms send "" for empty optional fields: store NULL instead.
      */
