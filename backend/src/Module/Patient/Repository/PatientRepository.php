@@ -18,5 +18,22 @@ class PatientRepository extends ServiceEntityRepository
         parent::__construct($registry, Patient::class);
     }
 
-    // search() will be added in Phase 4
+        /**
+     * @return Patient[]
+     */
+    public function search(?string $term): array
+    {
+        $qb = $this->createQueryBuilder('p')
+            ->orderBy('p.lastName', 'ASC')
+            ->addOrderBy('p.firstName', 'ASC');
+
+        $term = $term !== null ? trim($term) : '';
+
+        if ($term !== '') {
+            $qb->andWhere('LOWER(p.firstName) LIKE :term OR LOWER(p.lastName) LIKE :term OR LOWER(p.email) LIKE :term')
+               ->setParameter('term', '%' . mb_strtolower($term) . '%');
+        }
+
+        return $qb->getQuery()->getResult();
+    }
 }
